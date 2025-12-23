@@ -1,0 +1,99 @@
+USE master;
+GO
+
+IF DB_ID('City') IS NOT NULL
+    DROP DATABASE City;
+GO
+
+CREATE DATABASE City
+ON PRIMARY
+(
+    NAME = City_Data,
+    FILENAME = 'C:\SQLData\City_Data.mdf',
+    SIZE = 5MB,
+    MAXSIZE = 15MB,
+    FILEGROWTH = 1MB
+)
+LOG ON
+(
+    NAME = City_Log,
+    FILENAME = 'C:\SQLData\City_Log.ldf',
+    SIZE = 2MB,
+    MAXSIZE = 10MB,
+    FILEGROWTH = 1MB
+);
+GO
+
+SELECT name FROM sys.databases WHERE name = 'City';
+GO
+
+USE City;
+GO
+
+CREATE TABLE Adres
+(
+    member_no SMALLINT NOT NULL,
+    street VARCHAR(20) NOT NULL,
+    city VARCHAR(20) NOT NULL,
+    state CHAR(2) NOT NULL,
+    zip CHAR(10) NOT NULL,
+    phone_no CHAR(13) NULL,
+    expr_date DATE NOT NULL
+);
+GO
+
+CREATE PROCEDURE Vvod
+AS
+BEGIN
+    INSERT INTO Adres VALUES
+    (1,'Nevsky','SPb','RU','190000','1234567890123','2026-01-01'),
+    (2,'Lenina','Moscow','RU','101000',NULL,'2026-02-01'),
+    (3,'Sadovaya','SPb','RU','190001','2222222222222','2026-03-01'),
+    (4,'Tverskaya','Moscow','RU','101001','3333333333333','2026-04-01'),
+    (5,'Liteiny','SPb','RU','190002',NULL,'2026-05-01');
+END;
+GO
+
+EXEC Vvod;
+GO
+
+SELECT * FROM Adres;
+GO
+
+CREATE VIEW View_city
+AS
+SELECT * FROM Adres
+WHERE city IN ('SPb','Moscow');
+GO
+
+CREATE ROLE Mayor;
+GO
+
+CREATE LOGIN Man WITH PASSWORD='Ar123';
+CREATE LOGIN Woman WITH PASSWORD='Ar456';
+GO
+
+CREATE USER Man FOR LOGIN Man;
+CREATE USER Woman FOR LOGIN Woman;
+GO
+
+EXEC sp_addrolemember 'Mayor','Woman';
+GO
+
+GRANT SELECT, UPDATE ON Adres TO Mayor;
+GRANT SELECT ON View_city TO Man;
+GRANT EXECUTE ON Vvod TO Man;
+GRANT CREATE TABLE TO Woman;
+GO
+
+EXEC sp_helprotect NULL, 'Adres';
+GO
+
+EXEC sp_addumpdevice 'disk','Ust402-2','C:\SQLBackup\City.bak';
+GO
+
+BACKUP DATABASE City TO Ust402-2;
+GO
+
+EXEC sp_helpdb City;
+GO
